@@ -1,0 +1,141 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="de"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Getränk bestellen&lt;/title&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Firebase --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: Arial, sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-width: 600px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 40px auto;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input, button {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 50px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-top: 1px solid #ccc;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding-top: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>li {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h1&gt;🍸 Getränk bestellen&lt;/h1&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;strong&gt;Getränk:&lt;/strong&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;span id="drink"&gt;&lt;/span&gt;</p>
+<p class="p1">&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;input id="name" placeholder="Dein Name"&gt;</p>
+<p class="p1">&lt;button onclick="bestellen()"&gt;Bestellen&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;p id="msg"&gt;&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="admin"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;h2&gt;🔐 Admin&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;input id="adminpw" placeholder="Admin Passwort"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button onclick="loadOrders()"&gt;Bestellungen anzeigen&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;ul id="orders"&gt;&lt;/ul&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 🔥 DEIN FIREBASE CONFIG (fertig eingefügt)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const firebaseConfig = {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>apiKey: "AIzaSyAnWvmN1cqtGGQ5n1y6Mm4SbCspP2vCVeM",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>authDomain: "silvester-bestellsystem.firebaseapp.com",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>projectId: "silvester-bestellsystem",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>storageBucket: "silvester-bestellsystem.firebasestorage.app",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>messagingSenderId: "47095040154",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>appId: "1:47095040154:web:13e83ea6e75d2da5967723"</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>firebase.initializeApp(firebaseConfig);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const db = firebase.firestore();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Getränk aus URL lesen (?drink=Gin%20Tonic)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const params = new URLSearchParams(window.location.search);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const drink = params.get("drink") || "Unbekannt";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("drink").innerText = drink;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Bestellung speichern</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function bestellen() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const name = document.getElementById("name").value;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!name) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>alert("Bitte Namen eingeben");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>db.collection("orders").add({</p>
+<p class="p1"><span class="Apple-converted-space">      </span>name: name,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>drink: drink,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>done: false,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>time: new Date()</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("msg").innerText = "✅ Bestellung gesendet!";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("name").value = "";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Admin-Bereich laden</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function loadOrders() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const pw = document.getElementById("adminpw").value;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (pw !== "silvester") {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>alert("Falsches Passwort");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>db.collection("orders")</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.orderBy("time")</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.onSnapshot(snapshot =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ul = document.getElementById("orders");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ul.innerHTML = "";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>snapshot.forEach(doc =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const o = doc.data();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const li = document.createElement("li");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>li.innerHTML = `${o.name} – ${o.drink} ${o.done ? "✔️" : ""}`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!o.done) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const btn = document.createElement("button");</p>
+<p class="p1"><span class="Apple-converted-space">            </span>btn.innerText = "Gemacht";</p>
+<p class="p1"><span class="Apple-converted-space">            </span>btn.onclick = () =&gt; doc.ref.update({ done: true });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>li.appendChild(btn);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>ul.appendChild(li);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
